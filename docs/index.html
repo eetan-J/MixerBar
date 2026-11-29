@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MixerBar — Per-app volume for Mac</title>
+<meta name="description" content="MixerBar gives every Mac app its own volume slider, right in your menu bar. Free download for macOS 14.2 or later.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, confident product page for a small, free Mac utility.
+   IDEA: a mixing desk channel strip — the page behaves like the app's own panel.
+   PICTURE: a large, faithful rendering of the MixerBar panel with three app channels.
+   COLOUR and TYPE: charcoal from the icon, white, one orange accent (boost); Figtree.
+   LAYOUT: hero band with panel, then features, support FAQ, privacy policy, footer. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f5f7,#121214);--ink:light-dark(#1c1c1f,#f2f2f4);--soft:light-dark(#5d5d66,#a3a3ad);
+  --line:light-dark(#e2e2e6,#2a2a2f);--card:light-dark(#ffffff,#1c1c1f);--hero:#1c1c1f;--accent:#0a84ff;--boost:#ff9f0a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+a{color:inherit}
+.band{padding:clamp(28px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--hero);color:#f2f2f4;border-bottom:1px solid #2a2a2f}
+nav .wrap{display:flex;align-items:center;gap:12px;padding:12px max(5vw,16px);flex-wrap:wrap}
+nav img{width:28px;height:28px}
+nav b{font-weight:600;margin-right:auto}
+nav a{text-decoration:none;color:#c9c9d1;padding:10px 12px;border-radius:8px;font-size:15px}
+nav a:hover,nav a:focus-visible{color:#fff;background:#2a2a2f;outline:none}
+.hero{background:var(--hero);color:#f2f2f4}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;font-weight:700;text-wrap:balance;letter-spacing:-.02em}
+.lede{font-size:18px;color:#c9c9d1;max-width:34em;margin:0 0 24px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:#a3a3ad}
+.meta span{border:1px solid #3a3a40;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.panel{background:#26262a;border:1px solid #38383e;border-radius:18px;box-shadow:0 30px 60px -20px #000a;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 16px}
+.ph img{width:26px;height:26px}.ph b{font-weight:600;margin-right:auto}
+.chip{font-size:12px;color:#a3a3ad;background:#ffffff10;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.rows{padding:0 10px 12px;display:grid;gap:6px}
+.row{display:grid;grid-template-columns:34px minmax(0,1fr) 28px;gap:12px;align-items:center;background:#ffffff08;border-radius:12px;padding:10px}
+.ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.top em{font-style:normal;font-variant-numeric:tabular-nums;color:#c9c9d1;font-weight:600}
+.top em.b{color:var(--boost)}
+.trk{position:relative;height:6px;border-radius:9px;background:#ffffff18}
+.trk i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:var(--accent)}
+.trk i.o{background:var(--boost)}
+.trk u{position:absolute;left:66.6%;top:-3px;width:2px;height:12px;background:#ffffff48;border-radius:2px}
+.trk s{position:absolute;top:-5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0008}
+.mute{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ffffff10}
+.mute.on{background:#e5484d}
+.mute svg{width:12px;height:12px;fill:#ddd}.mute.on svg{fill:#fff}
+.pf{display:flex;justify-content:space-between;padding:10px 16px;background:#ffffff06;font-size:12px;color:#a3a3ad}
+.note{font-size:13px;color:#8e8e98;margin-top:10px}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 20px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card p,.faq p,.policy p,.policy li{color:var(--soft);margin:0}
+.faq{display:grid;gap:10px;max-width:820px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 18px}
+summary{cursor:pointer;font-weight:600;padding:16px 0;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--soft);font-weight:500}
+details[open] summary::after{content:"–"}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+details p{padding-bottom:16px}
+.contact{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:820px}
+.contact a{color:var(--accent);overflow-wrap:anywhere}
+.policy{max-width:760px}
+.policy h3{margin-top:28px}
+.policy ul{padding-left:20px;margin:8px 0 0}
+.upd{color:var(--soft);font-size:14px;margin:-8px 0 20px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:4px}
+.dl{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:12px;background:var(--boost);color:#1c1c1f;font-weight:700;text-decoration:none;font-size:17px}
+.dl:hover{filter:brightness(1.08)}.dl:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cta span{color:#a3a3ad;font-size:14px}
+.small{font-size:14px;color:#8e8e98;margin:14px 0 0}.small a{color:#c9c9d1}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;counter-reset:s}
+.steps li{counter-increment:s;padding:20px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;margin-bottom:12px}
+.steps b{display:block;font-size:17px;margin-bottom:4px}.steps p{margin:0;color:var(--soft)}
+.steps a{color:var(--accent)}
+footer a{color:inherit}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><img src="icon.png" alt=""><b>MixerBar</b><a href="#features">Features</a><a href="#install">Install</a><a href="#support">Support</a><a href="#privacy">Privacy</a></div></nav>
+
+<header class="hero band"><div class="wrap">
+  <div>
+    <h1>Every app gets its own volume.</h1>
+    <p class="lede">MixerBar is a volume mixer for your Mac's menu bar. Turn your music down during a call, mute one noisy app, or boost a quiet video, without touching anything else.</p>
+    <div class="cta"><a class="dl" href="MixerBar.zip">Download for Mac</a><span>Free · Version 1.0 · macOS 14.2 or later</span></div>
+    <p class="small">Signed and notarised by Apple. <a href="https://github.com/eetan-J/MixerBar">View the source on GitHub</a>.</p>
+  </div>
+  <div>
+    <div class="panel" role="img" aria-label="The MixerBar panel showing three apps at different volumes">
+      <div class="ph"><img src="icon.png" alt=""><b>MixerBar</b><span class="chip">MacBook Pro Speakers</span></div>
+      <div class="rows" id="rows"></div>
+      <div class="pf"><span>Open at login</span><span>Reset · Quit</span></div>
+    </div>
+    <p class="note">Illustration of the MixerBar panel.</p>
+  </div>
+</div></header>
+
+<section id="features" class="band"><div class="wrap">
+  <h2>Small, quiet, and out of the way</h2>
+  <div class="grid">
+    <div class="card"><h3>A slider for every app</h3><p>Apps show up in the panel as soon as they make sound, each with its own slider and mute button.</p></div>
+    <div class="card"><h3>Boost up to 150%</h3><p>Push quiet apps and videos above full volume. The orange part of the slider shows when you're boosting.</p></div>
+    <div class="card"><h3>Remembers your levels</h3><p>Set an app once and it stays there, even after you restart or switch to headphones or AirPods.</p></div>
+    <div class="card"><h3>No drivers to install</h3><p>MixerBar uses audio features built into macOS, so there's nothing extra to install and nothing to break when macOS updates.</p></div>
+    <div class="card"><h3>Hands off by default</h3><p>Apps you leave at 100% aren't touched at all. MixerBar only steps in for the apps you change.</p></div>
+    <div class="card"><h3>Free and open</h3><p>No subscription, no account, no ads. The full source code is on GitHub.</p></div>
+  </div>
+</div></section>
+
+<section id="install" class="band alt"><div class="wrap">
+  <h2>Install in under a minute</h2>
+  <ol class="steps">
+    <li><b>Download</b><p>Click <a href="MixerBar.zip">Download for Mac</a>. Your Mac unzips it automatically into your Downloads folder.</p></li>
+    <li><b>Move it to Applications</b><p>Drag <em>MixerBar</em> from Downloads into your Applications folder.</p></li>
+    <li><b>Open it</b><p>Double-click MixerBar. A slider icon appears in your menu bar, at the top right of your screen.</p></li>
+    <li><b>Allow audio access</b><p>The first time you change an app's volume, macOS asks for permission. Click Allow.</p></li>
+  </ol>
+</div></section>
+
+<section id="support" class="band"><div class="wrap">
+  <h2>Support</h2>
+  <div class="faq">
+    <details open><summary>MixerBar asks for permission to access audio. Why?</summary><p>To change one app's volume, macOS requires MixerBar to have access to app audio. The audio is adjusted live on your Mac and is never recorded, saved or sent anywhere. Click Allow when asked.</p></details>
+    <details><summary>I clicked "Don't Allow" by mistake</summary><p>Open System Settings › Privacy &amp; Security › Screen &amp; System Audio Recording, find MixerBar and turn it on. Then quit and reopen MixerBar.</p></details>
+    <details><summary>An app isn't showing in the list</summary><p>Apps only appear while they're playing sound. Start playback in the app, then open the panel again. Browsers like Chrome and Safari appear as a single row, even though they play sound from several background processes.</p></details>
+    <details><summary>I hear crackling or the sound stutters</summary><p>Set the app back to 100% (right-click the row, or use Reset), then try again. If it keeps happening, email us with your Mac model, macOS version and the app you were adjusting.</p></details>
+    <details><summary>I switched to headphones and the levels changed</summary><p>MixerBar follows your current output device automatically. If an app sounds wrong after switching, open the panel once and it will reconnect.</p></details>
+    <details><summary>How do I stop MixerBar opening at login, or remove it?</summary><p>Turn off "Open at login" at the bottom of the panel. To remove the app, click Quit, then drag MixerBar from your Applications folder to the Bin. Your other apps' sound returns to normal straight away.</p></details>
+  </div>
+  <div class="contact"><h3>Still need help?</h3><p>Email <a href="mailto:xcodeapps12@gmail.com">xcodeapps12@gmail.com</a> and we'll get back to you, usually within two business days. You can also <a href="https://github.com/eetan-J/MixerBar/issues">open an issue on GitHub</a>.</p></div>
+</div></section>
+
+<section id="privacy" class="band"><div class="wrap policy">
+  <h2>Privacy policy</h2>
+  <p class="upd">Last updated 29 November 2026</p>
+  <p>MixerBar is made by Matthew Jeffress in Adelaide, Australia. It does not collect, store or share any personal information.</p>
+  <h3>Audio</h3>
+  <p>To change each app's volume, MixerBar asks macOS for permission to access app audio. That audio is processed live, in memory, on your Mac and played straight back to your speakers or headphones. It is never recorded, saved to disk or sent anywhere.</p>
+  <h3>Settings</h3>
+  <p>The volume levels you choose for each app are saved only on your Mac, so they can be restored next time.</p>
+  <h3>No tracking</h3>
+  <ul><li>MixerBar does not connect to the internet.</li><li>There are no accounts, analytics, advertising or tracking.</li><li>No data is shared with third parties.</li></ul>
+  <h3>This website</h3>
+  <p>This website and the download are hosted by GitHub. GitHub may keep standard server logs, such as IP addresses, when you visit; see GitHub's privacy statement for details. This site uses no cookies, analytics or trackers of its own.</p>
+  <h3>Changes</h3>
+  <p>If this policy changes, the new version will be posted on this page with a new date.</p>
+  <h3>Contact</h3>
+  <p>Questions about privacy: <a href="mailto:xcodeapps12@gmail.com">xcodeapps12@gmail.com</a></p>
+</div></section>
+
+<footer class="band"><div class="wrap"><span>© 2026 Matthew Jeffress</span><a href="https://github.com/eetan-J/MixerBar">MixerBar on GitHub</a></div></footer>
+
+<script>
+{
+  const apps=[
+    {n:"Music",c:"#fa2d48",v:0.62,m:false},
+    {n:"Video call",c:"#2fb257",v:1.25,m:false},
+    {n:"Web browser",c:"#4f7cff",v:0.35,m:true}
+  ];
+  const max=1.5, unity=1/max*100;
+  const spk='<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 5.5a3.5 3.5 0 0 1 0 5" stroke="#ddd" fill="none" stroke-width="1.5"/></svg>';
+  const off='<svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/><path d="M11 6l4 4M15 6l-4 4" stroke="#fff" stroke-width="1.5"/></svg>';
+  document.getElementById('rows').innerHTML=apps.map(a=>{
+    const f=a.m?0:Math.min(a.v/max,1)*100, b=!a.m&&a.v>1;
+    const pct=a.m?'Muted':Math.round(a.v*100)+'%';
+    return `<div class="row"><div class="ico" style="background:${a.c}">${a.n[0]}</div><div>
+      <div class="top"><span>${a.n}</span><em class="${b?'b':''}">${pct}</em></div>
+      <div class="trk">${b?`<i class="o" style="width:${f}%"></i>`:''}<i style="width:${Math.min(f,unity)}%;${a.m?'background:#ffffff30':''}"></i><u></u><s style="left:${f}%"></s></div>
+      </div><div class="mute ${a.m?'on':''}">${a.m?off:spk}</div></div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
